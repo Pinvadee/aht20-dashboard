@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHT20 Dual Sensor Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="p-4" id="dashboard-container">
+
+    <header class="relative flex justify-center items-center mb-6 pb-4 border-b-2 border-gray-200">
+        <div class="flex items-center gap-4">
+            <img
+                src="https://i.postimg.cc/c13sPRC8/4ee0629a-2e19-46c2-acdf-aa9bd7a305ec.png"
+                alt="Logo"
+                style="height: 70px; object-fit: contain;"
+                crossorigin="anonymous"
+            >
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">AHT20 Dual Sensor Analytics Dashboard</h1>
+                <p class="text-gray-500 text-sm mt-1 text-center">Real-time Comparative Psychrometric &amp; Thermal Comfort Assessment</p>
+            </div>
+        </div>
+        <div class="absolute right-0">
+            <button
+                onclick="exportToPNG()"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded shadow transition-colors"
+            >
+                📥 Export PNG
+            </button>
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2">
+
+        <!-- ════════════════════════════════════════════════
+             LEFT PANEL — Outdoor Car (pleng) / DB1
+        ════════════════════════════════════════════════ -->
+        <div class="xl:pr-6 xl:border-r-2 xl:border-gray-200 pb-8 xl:pb-0">
+
+            <div class="flex justify-between items-center mb-4 bg-gray-50 p-3 rounded-lg border">
+                <h2 class="text-xl font-bold text-blue-800">📍 Outdoor Car (pleng)</h2>
+                <div class="flex gap-2 items-center" id="datetime-container-1" style="display: none;">
+                    <div id="date-box-1" class="px-3 py-1 text-sm font-bold rounded shadow-sm">--/--/----</div>
+                    <div id="time-box-1" class="px-3 py-1 text-sm font-bold bg-white rounded shadow-sm border-2 border-yellow-500 text-gray-800">--:--:--</div>
+                </div>
+            </div>
+
+            <section class="grid grid-cols-12 gap-2 mb-4">
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Temperature</div>
+                        <div class="val-display" id="val-temp-1">-- <span class="val-unit">°C</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Relative Humidity</div>
+                        <div class="val-display" id="val-rh-1">-- <span class="val-unit">%</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Dew Point (DP)</div>
+                        <div class="val-display" id="val-dp-1">-- <span class="val-unit">°C</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Wet Bulb (WB)</div>
+                        <div class="val-display" id="val-wb-1">-- <span class="val-unit">°C</span></div>
+                    </div>
+                </div>
+
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Humidity Ratio (HR)</div>
+                        <div class="val-display" id="val-hr-1">-- <span class="val-unit">g/kg</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Enthalpy (h)</div>
+                        <div class="val-display" id="val-h-1">-- <span class="val-unit">kJ/kg</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Density (ρ)</div>
+                        <div class="val-display" id="val-rho-1">-- <span class="val-unit">kg/m³</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Specific Volume (v)</div>
+                        <div class="val-display" id="val-v-1">-- <span class="val-unit">m³/kg</span></div>
+                    </div>
+                </div>
+
+                <div class="col-span-12 md:col-span-4">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Heat Index (HI)</div>
+                        <div class="val-display" id="val-hi-1">-- <span class="val-unit">°C</span></div>
+                    </div>
+                </div>
+                <div class="col-span-12 md:col-span-4">
+                    <div class="card flex flex-col justify-center text-center" style="background:#eff6ff;">
+                        <div class="text-xs font-bold text-blue-800">Thermal Comfort</div>
+                        <div class="text-lg font-bold mt-1 text-blue-900" id="val-tc-1">--</div>
+                    </div>
+                </div>
+                <div class="col-span-12 md:col-span-4">
+                    <div class="card flex flex-col justify-center text-center" style="background:#f0fdf4;">
+                        <div class="text-xs font-bold text-green-800">Sleep Comfort</div>
+                        <div class="text-lg font-bold mt-1 text-green-900" id="val-sc-1">--</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid grid-cols-1 gap-4">
+                <div class="card">
+                    <h2 class="text-sm font-bold mb-1">Psychrometric Chart</h2>
+                    <div style="height: 250px;"><canvas id="psychroChart1"></canvas></div>
+                </div>
+                <div class="card">
+                    <h2 class="text-sm font-bold mb-1">Trend: Temp &amp; RH</h2>
+                    <div style="height: 200px;"><canvas id="tempRhChart1"></canvas></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <div class="card">
+                            <h2 class="text-sm font-bold mb-1">Thermo Trend</h2>
+                            <div style="height: 200px;"><canvas id="thermoChart1"></canvas></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card">
+                            <h2 class="text-sm font-bold mb-1">Comfort Trend</h2>
+                            <div style="height: 200px;"><canvas id="comfortChart1"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ════════════════════════════════════════════════
+             RIGHT PANEL — Indoor Car (penguin) / DB2
+        ════════════════════════════════════════════════ -->
+        <div class="xl:pl-6 pt-8 xl:pt-0">
+
+            <div class="flex justify-between items-center mb-4 bg-gray-50 p-3 rounded-lg border">
+                <h2 class="text-xl font-bold text-purple-800">📍 Indoor Car (penguin)</h2>
+                <div class="flex gap-2 items-center" id="datetime-container-2" style="display: none;">
+                    <div id="date-box-2" class="px-3 py-1 text-sm font-bold rounded shadow-sm">--/--/----</div>
+                    <div id="time-box-2" class="px-3 py-1 text-sm font-bold bg-white rounded shadow-sm border-2 border-yellow-500 text-gray-800">--:--:--</div>
+                </div>
+            </div>
+
+            <section class="grid grid-cols-12 gap-2 mb-4">
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Temperature</div>
+                        <div class="val-display" id="val-temp-2">-- <span class="val-unit">°C</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Relative Humidity</div>
+                        <div class="val-display" id="val-rh-2">-- <span class="val-unit">%</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Dew Point (DP)</div>
+                        <div class="val-display" id="val-dp-2">-- <span class="val-unit">°C</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Wet Bulb (WB)</div>
+                        <div class="val-display" id="val-wb-2">-- <span class="val-unit">°C</span></div>
+                    </div>
+                </div>
+
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Humidity Ratio (HR)</div>
+                        <div class="val-display" id="val-hr-2">-- <span class="val-unit">g/kg</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Enthalpy (h)</div>
+                        <div class="val-display" id="val-h-2">-- <span class="val-unit">kJ/kg</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Density (ρ)</div>
+                        <div class="val-display" id="val-rho-2">-- <span class="val-unit">kg/m³</span></div>
+                    </div>
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Specific Volume (v)</div>
+                        <div class="val-display" id="val-v-2">-- <span class="val-unit">m³/kg</span></div>
+                    </div>
+                </div>
+
+                <div class="col-span-12 md:col-span-4">
+                    <div class="card">
+                        <div class="text-xs font-semibold">Heat Index (HI)</div>
+                        <div class="val-display" id="val-hi-2">-- <span class="val-unit">°C</span></div>
+                    </div>
+                </div>
+                <div class="col-span-12 md:col-span-4">
+                    <div class="card flex flex-col justify-center text-center" style="background:#eff6ff;">
+                        <div class="text-xs font-bold text-blue-800">Thermal Comfort</div>
+                        <div class="text-lg font-bold mt-1 text-blue-900" id="val-tc-2">--</div>
+                    </div>
+                </div>
+                <div class="col-span-12 md:col-span-4">
+                    <div class="card flex flex-col justify-center text-center" style="background:#f0fdf4;">
+                        <div class="text-xs font-bold text-green-800">Sleep Comfort</div>
+                        <div class="text-lg font-bold mt-1 text-green-900" id="val-sc-2">--</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid grid-cols-1 gap-4">
+                <div class="card">
+                    <h2 class="text-sm font-bold mb-1">Psychrometric Chart</h2>
+                    <div style="height: 250px;"><canvas id="psychroChart2"></canvas></div>
+                </div>
+                <div class="card">
+                    <h2 class="text-sm font-bold mb-1">Trend: Temp &amp; RH</h2>
+                    <div style="height: 200px;"><canvas id="tempRhChart2"></canvas></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <div class="card">
+                            <h2 class="text-sm font-bold mb-1">Thermo Trend</h2>
+                            <div style="height: 200px;"><canvas id="thermoChart2"></canvas></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card">
+                            <h2 class="text-sm font-bold mb-1">Comfort Trend</h2>
+                            <div style="height: 200px;"><canvas id="comfortChart2"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
